@@ -10,12 +10,20 @@ A backend developer renames `user_id` to `id` and drops `email`. Every backend t
 
 See the full [sample report](docs/sample-report/drift-report.html) (download and open it) or its [pull-request version](docs/sample-report/drift-report.md).
 
+**Built with:** Python standard library for the core, FastAPI and Uvicorn for the optional server, SQLite, pytest, Docker, GitHub Actions.
+
 ## Try it
 
+You need Python 3.11 or newer. No database, account or API key is required.
+
 ```bash
+git clone https://github.com/RatneshwarPandey12220865/driftguard.git
+cd driftguard
 pip install -e ".[dev]"
 python demo/run_demo.py
 ```
+
+Then open `demo/output/v2/drift-report.html` in a browser. To skip the installation, [use the Docker image](#run-it-with-docker).
 
 The demo starts a real shop API three times. It records v1, passes v1.1 (which only adds fields) and stops v2, a "harmless cleanup" that breaks the mobile app and the billing worker.
 
@@ -76,6 +84,16 @@ flowchart LR
 
 The reasoning behind the main choices is in [docs/design.md](docs/design.md).
 
+## Project layout
+
+```text
+src/driftguard/    the tool itself
+demo/              a shop API whose v2 breaks its clients
+tests/             unit, integration and end-to-end tests
+docs/              design decisions and a sample report
+.github/workflows/ tests on Linux and Windows, and the Docker image
+```
+
 ## How it is tested
 
 116 tests, 96% branch-aware coverage. The most valuable ones are the [property tests](tests/unit/test_diff_properties.py). They generate 400 random schemas with random edits and check the engine against an independent validator:
@@ -124,3 +142,13 @@ The image is built, tested and published by [GitHub Actions](.github/workflows/d
 - A recorded contract is only as good as its probes. A field that never appears in a sample is invisible, so list several IDs per endpoint or import the OpenAPI file.
 - `anyOf` between different object shapes is merged into one shape, which loses the link between alternatives.
 - The dashboard has no authentication. Run it inside a trusted network.
+
+## Related projects
+
+- [Faultline](https://github.com/RatneshwarPandey12220865/faultline) breaks dependencies on purpose and checks what survives
+- [FlakeLens](https://github.com/RatneshwarPandey12220865/flakelens) finds out why tests are flaky
+- [Rewind](https://github.com/RatneshwarPandey12220865/rewind) turns production failures into regression tests
+
+## Licence
+
+[MIT](LICENSE)
