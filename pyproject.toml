@@ -23,7 +23,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "demo"]
+pythonpath = ["src", "demo", "."]
 addopts = "-ra --strict-markers"
 markers = ["e2e: starts real servers"]
 

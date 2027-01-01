@@ -22,6 +22,12 @@ jobs:
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors \
             http://localhost:8080/api/services || { docker logs app; exit 1; }
           curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+      - name: Save the image, so it can be downloaded from this run
+        run: docker tag app driftguard && docker save driftguard | gzip > driftguard-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driftguard-image
+          path: driftguard-image.tar.gz
       - name: Publish to the GitHub container registry
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
