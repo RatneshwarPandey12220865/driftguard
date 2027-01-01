@@ -1,0 +1,200 @@
+{
+  "service": "shop-api",
+  "from": "#2 (v1.1)",
+  "to": "v2",
+  "created_at": "2027-01-01T00:27:23+00:00",
+  "gate": "breaking",
+  "result": "fail",
+  "semver": "major",
+  "summary": {
+    "breaking": 8,
+    "risky": 2,
+    "safe": 0,
+    "waived": 1
+  },
+  "impact": {
+    "mobile-app": 3,
+    "billing-worker": 3,
+    "warehouse-sync": 0
+  },
+  "changes": [
+    {
+      "rule": "RS108",
+      "name": "response-now-nullable",
+      "severity": "breaking",
+      "endpoint": "GET /orders",
+      "location": "response 200",
+      "path": "$[].created_at",
+      "message": "can now be null: string(date-time) -> string(date-time) | null",
+      "before": "string(date-time)",
+      "after": "string(date-time) | null",
+      "why": "A null here is a classic NullPointerException.",
+      "confidence": null,
+      "consumers": [
+        "billing-worker"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "RS101",
+      "name": "response-field-removed",
+      "severity": "breaking",
+      "endpoint": "GET /orders",
+      "location": "response 200",
+      "path": "$[].currency",
+      "message": "'currency' was removed",
+      "before": "string",
+      "after": "",
+      "why": "Clients reading this field now get undefined.",
+      "confidence": null,
+      "consumers": [],
+      "waived": ""
+    },
+    {
+      "rule": "RS106",
+      "name": "response-type-changed",
+      "severity": "breaking",
+      "endpoint": "GET /orders",
+      "location": "response 200",
+      "path": "$[].total",
+      "message": "number -> string",
+      "before": "number",
+      "after": "string",
+      "why": "Typed clients will fail to deserialise this.",
+      "confidence": null,
+      "consumers": [
+        "mobile-app",
+        "billing-worker"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "OP003",
+      "name": "success-status-removed",
+      "severity": "breaking",
+      "endpoint": "GET /orders/{order_id}/invoice",
+      "location": "response 200",
+      "path": "",
+      "message": "GET /orders/{order_id}/invoice no longer returns 200",
+      "before": "200",
+      "after": "",
+      "why": "Clients that branch on this status code will treat success as failure.",
+      "confidence": null,
+      "consumers": [
+        "billing-worker"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "RS106",
+      "name": "response-type-changed",
+      "severity": "breaking",
+      "endpoint": "GET /users/{user_id}",
+      "location": "response 200",
+      "path": "$.address.postal_code",
+      "message": "string -> integer",
+      "before": "string",
+      "after": "integer",
+      "why": "Typed clients will fail to deserialise this.",
+      "confidence": null,
+      "consumers": [],
+      "waived": "No consumer parses postal codes; agreed in API review (until 2030-12-31)"
+    },
+    {
+      "rule": "RS101",
+      "name": "response-field-removed",
+      "severity": "breaking",
+      "endpoint": "GET /users/{user_id}",
+      "location": "response 200",
+      "path": "$.email",
+      "message": "'email' was removed",
+      "before": "string(email)",
+      "after": "",
+      "why": "Clients reading this field now get undefined.",
+      "confidence": null,
+      "consumers": [
+        "mobile-app"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "RS101",
+      "name": "response-field-removed",
+      "severity": "breaking",
+      "endpoint": "GET /users/{user_id}",
+      "location": "response 200",
+      "path": "$.loyalty_tier",
+      "message": "'loyalty_tier' was removed",
+      "before": "string",
+      "after": "",
+      "why": "Clients reading this field now get undefined.",
+      "confidence": null,
+      "consumers": [],
+      "waived": ""
+    },
+    {
+      "rule": "RS103",
+      "name": "response-field-renamed",
+      "severity": "breaking",
+      "endpoint": "GET /users/{user_id}",
+      "location": "response 200",
+      "path": "$.user_id",
+      "message": "'user_id' looks renamed to 'id'",
+      "before": "user_id: integer",
+      "after": "id: integer",
+      "why": "The data still exists, but under a name no current client looks for.",
+      "confidence": 0.92,
+      "consumers": [
+        "mobile-app"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "OP003",
+      "name": "success-status-removed",
+      "severity": "breaking",
+      "endpoint": "POST /orders",
+      "location": "response 201",
+      "path": "",
+      "message": "POST /orders no longer returns 201",
+      "before": "201",
+      "after": "",
+      "why": "Clients that branch on this status code will treat success as failure.",
+      "confidence": null,
+      "consumers": [],
+      "waived": ""
+    },
+    {
+      "rule": "OP004",
+      "name": "status-added",
+      "severity": "risky",
+      "endpoint": "GET /orders/{order_id}/invoice",
+      "location": "response 404",
+      "path": "",
+      "message": "GET /orders/{order_id}/invoice can now return 404",
+      "before": "",
+      "after": "404",
+      "why": "Clients may not have a branch for this status code.",
+      "confidence": null,
+      "consumers": [
+        "billing-worker"
+      ],
+      "waived": ""
+    },
+    {
+      "rule": "OP004",
+      "name": "status-added",
+      "severity": "risky",
+      "endpoint": "POST /orders",
+      "location": "response 202",
+      "path": "",
+      "message": "POST /orders can now return 202",
+      "before": "",
+      "after": "202",
+      "why": "Clients may not have a branch for this status code.",
+      "confidence": null,
+      "consumers": [],
+      "waived": ""
+    }
+  ]
+}

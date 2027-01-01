@@ -1,0 +1,29 @@
+# Used when this folder is its own repository.
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest --cov --cov-report=term --cov-fail-under=85
+      - name: Run the demo, which checks its own result
+        run: python demo/run_demo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: driftguard-report-${{ matrix.os }}-${{ matrix.python }}
+          path: demo/output

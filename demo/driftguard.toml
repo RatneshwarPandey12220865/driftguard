@@ -1,0 +1,58 @@
+[service]
+name = "shop-api"
+base_url = "http://127.0.0.1:${SHOP_PORT}"
+database = "output/contracts.db"
+reports = "output"
+fail_on = "breaking"          # risky | breaking | impacting | never
+
+# --- What to call. List-valued args are expanded, so one probe can yield many samples. ---
+
+[[probe]]
+path = "/users/{user_id}"
+args = { user_id = [101, 102, 999] }     # 999 records the 404 shape as well
+
+[[probe]]
+path = "/orders"
+
+[[probe]]
+method = "POST"
+path = "/orders"
+bodies = [
+  { user_id = 101, items = [{ sku = "KB-87", quantity = 1 }] },
+  { user_id = 102, items = [{ sku = "MS-02", quantity = 3 }], coupon = "SAVE10" },
+]
+
+[[probe]]
+path = "/orders/{order_id}/invoice"
+args = { order_id = [9001] }
+
+# --- Who depends on which fields. ---
+
+[[consumer]]
+name = "mobile-app"
+owner = "Mobile team"
+[consumer.uses]
+"GET /users/{user_id}" = ["user_id", "name", "email"]
+"GET /orders" = ["order_id", "status", "total"]
+
+[[consumer]]
+name = "billing-worker"
+owner = "Payments team"
+[consumer.uses]
+"GET /orders" = ["order_id", "total", "created_at"]
+"GET /orders/{order_id}/invoice" = ["url"]
+
+[[consumer]]
+name = "warehouse-sync"
+owner = "Logistics team"
+[consumer.uses]
+"GET /orders" = ["order_id", "items[].sku", "items[].quantity"]
+
+# --- Known and accepted exceptions. They must have a reason and they expire. ---
+
+[[waiver]]
+rule = "response-type-changed"
+endpoint = "GET /users/{user_id}"
+path = "address.postal_code"
+reason = "No consumer parses postal codes; agreed in API review"
+expires = 2030-12-31
