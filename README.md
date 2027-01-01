@@ -112,11 +112,12 @@ A complete, commented configuration is in [demo/driftguard.toml](demo/driftguard
 ## Run it with Docker
 
 ```bash
-docker build -t driftguard .
-docker run --rm -p 8080:8080 -v driftguard-data:/data driftguard
+docker run --rm -p 8080:8080 -v driftguard-data:/data ghcr.io/ratneshwarpandey12220865/driftguard
 ```
 
 This starts the contract registry on http://localhost:8080. Published contracts are kept in the `driftguard-data` volume.
+
+The image is built, tested and published by [GitHub Actions](.github/workflows/docker.yml). To build it yourself, run `docker build -t driftguard .`
 
 ## Limits
 
